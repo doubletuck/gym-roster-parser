@@ -1,0 +1,10 @@
+# Settings for the command line interface (bin/cli.sh), which activates the "cli" profile.
+spring:
+  main:
+    web-application-type: none
+    banner-mode: off
+    log-startup-info: false
+logging:
+  threshold:
+    # The CLI prints its own progress and reports; logs still go to logs/application.log.
+    console: "OFF"
