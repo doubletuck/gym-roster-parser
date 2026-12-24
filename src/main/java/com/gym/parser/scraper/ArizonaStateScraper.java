@@ -51,10 +51,16 @@ public class ArizonaStateScraper extends AbstractScraper {
 
     Athlete parseAthleteRow(Element tableRowElement) {
         Athlete athlete = null;
-        int nameIndex = 0;
-        int eventIndex = 1;
-        int academicYearIndex = 3;
-        int hometownIndex = 4;
+        int nameIndex = 1;
+        int eventIndex = 2;
+        int academicYearIndex = 5;
+        int hometownIndex = 6;
+        if (this.year <= 2026) {
+            nameIndex = 0;
+            eventIndex = 1;
+            academicYearIndex = 3;
+            hometownIndex = 4;
+        }
 
         Elements cells = tableRowElement.select("th, td");
         // Ignore rows with advertisements

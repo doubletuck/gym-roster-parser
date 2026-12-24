@@ -25,6 +25,11 @@ public class MissouriScraper extends AbstractScraper {
     }
 
     String buildRosterUrl() {
+        if (this.year >= 2027) {
+            return String.format("%s/%d?view=table",
+                    "https://mutigers.com/sports/womens-gymnastics/roster/season",
+                    this.year);
+        }
         return (this.year <= 2009 && this.year > 2006) ?
                 String.format("%s/%d-%02d?view=2",
                         "https://mutigers.com/sports/womens-gymnastics/roster",
@@ -50,10 +55,19 @@ public class MissouriScraper extends AbstractScraper {
     Athlete parseAthleteRow(Element tableRowElement) {
         Athlete athlete = null;
 
-        int nameIndex = 0;
-        int academicYearIndex = 1;
-        int eventIndex = 3;
-        int hometownIndex = 4;
+        int nameIndex = 1;
+        int academicYearIndex = 2;
+        int eventIndex = 4;
+        int hometownIndex = 5;
+        String cellSelector = "th, td";
+
+        if (this.year <= 2026) {
+            nameIndex = 0;
+            academicYearIndex = 1;
+            eventIndex = 3;
+            hometownIndex = 4;
+            cellSelector = "td";
+        }
 
         if (this.year == 2015) {
             academicYearIndex = 2;
@@ -66,7 +80,7 @@ public class MissouriScraper extends AbstractScraper {
             hometownIndex = 5;
         }
 
-        Elements cells = tableRowElement.select("td");
+        Elements cells = tableRowElement.select(cellSelector);
         if (cells.size() > 1) {
             athlete = new Athlete();
             athlete.setCollege(getCollege());

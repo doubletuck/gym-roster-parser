@@ -40,16 +40,7 @@ public class SoutheastMissouriScraper extends AbstractScraper {
     }
 
     Elements selectAthleteTableRowsFromPage(Document document) {
-        Elements tables = document.select("table");
-        if (!tables.isEmpty()) {
-            for (Element table : tables) {
-                Element caption = table.selectFirst("caption");
-                if (caption != null && caption.text().toLowerCase().contains("roster")) {
-                    return table.select("tbody tr");
-                }
-            }
-        }
-        return null;
+        return selectSidearmRosterRows(document, "roster");
     }
 
     Athlete parseAthleteRow(Element tableRowElement) {

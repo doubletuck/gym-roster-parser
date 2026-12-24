@@ -1,8 +1,8 @@
 package com.gym.parser.scraper;
 
-import com.doubletuck.gym.common.model.AcademicYear;
 import com.doubletuck.gym.common.model.College;
 import com.gym.parser.model.Athlete;
+import com.gym.parser.util.AcademicYearParser;
 import com.gym.parser.util.EventParser;
 import com.gym.parser.util.LocationParser;
 import com.gym.parser.util.NameParser;
@@ -75,7 +75,7 @@ public class WashingtonScraper extends AbstractScraper {
             if (eventIndex != -1) {
                 athlete.setEvent(EventParser.parse(cells.get(eventIndex).text()));
             }
-            athlete.setAcademicYear(AcademicYear.find(cells.get(academicYearIndex).text()));
+            athlete.setAcademicYear(AcademicYearParser.parse(cells.get(academicYearIndex).text()));
 
             String[] hometownCells = cells.get(hometownIndex).text().split("/");
             LocationParser locationParser = new LocationParser(hometownCells.length > 0 ? hometownCells[0] : null);

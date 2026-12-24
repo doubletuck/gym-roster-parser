@@ -25,7 +25,8 @@ public class TempleScraper extends AbstractScraper {
     }
 
     String buildRosterUrl() {
-        return (this.year >= 2026) ?
+        // The site names the 2025-26 season 2025-26, and earlier and later seasons by the spring year.
+        return (this.year == 2026) ?
                 String.format("%s/%d-%02d",
                     "https://owlsports.com/sports/womens-gymnastics/roster",
                     this.year-1,

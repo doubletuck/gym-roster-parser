@@ -24,7 +24,8 @@ public class UtahScraper extends AbstractScraper {
     }
 
     String buildRosterUrl() {
-        return (this.year < 2022) ?
+        // The site names the 2021-22 to 2025-26 seasons as e.g. 2025-26, and others by the spring year.
+        return (this.year < 2022 || this.year > 2026) ?
             String.format("%s/%d",
                 "https://utahutes.com/sports/womens-gymnastics/roster",
                 this.year) :

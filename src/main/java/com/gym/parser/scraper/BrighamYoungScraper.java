@@ -25,7 +25,8 @@ public class BrighamYoungScraper extends AbstractScraper {
     }
 
     String buildRosterUrl() {
-        return (this.year >= 2026) ?
+        // The site names the 2025-26 season 2025-2026, and others by the spring year.
+        return (this.year == 2026) ?
                 String.format("%s%d-%02d%s",
                         "https://byucougars.com/sports/womens-gymnastics/roster/season/",
                         this.year - 1,

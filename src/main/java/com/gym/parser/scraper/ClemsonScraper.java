@@ -27,9 +27,10 @@ public class ClemsonScraper extends AbstractScraper {
         // The season on the website starts with the Fall academic
         // year. For example, passing in 2025 will be for 2024-2025.
         // But, the URL uses will need 2024 to represent 2024-2025.
-        return String.format("%s%d",
+        return String.format("%s%d%s",
                 "https://clemsontigers.com/sports/gymnastics/roster/season/",
-                this.year-1);
+                this.year-1,
+                this.year >= 2027 ? "?view=table" : "");
     }
 
     Logger getLogger() {
@@ -39,7 +40,7 @@ public class ClemsonScraper extends AbstractScraper {
     Elements selectAthleteTableRowsFromPage(Document document) {
         Element element = document.getElementById("person__list_all");
         if (element == null) {
-            return null;
+            return selectRosterPlayersRows(document);
         }
 
         return element.select("tbody tr");
@@ -47,19 +48,30 @@ public class ClemsonScraper extends AbstractScraper {
 
     Athlete parseAthleteRow(Element row) {
         Athlete athlete = null;
-        Elements cells = row.select("td");
-        if (!cells.isEmpty()) {
+        int nameIndex = 1;
+        int academicYearIndex = 5;
+        int locationIndex = 6;
+        String cellSelector = "th, td";
+        if (this.year <= 2026) {
+            nameIndex = 0;
+            academicYearIndex = 2;
+            locationIndex = 3;
+            cellSelector = "td";
+        }
+
+        Elements cells = row.select(cellSelector);
+        if (cells.size() > 1) {
             athlete = new Athlete();
             athlete.setCollege(getCollege());
             athlete.setYear(this.year);
 
-            String[] names = NameParser.parse(cells.get(0).text());
+            String[] names = NameParser.parse(cells.get(nameIndex).text());
             athlete.setFirstName(names[0]);
             athlete.setLastName(names[1]);
 
-            athlete.setAcademicYear(AcademicYear.find(cells.get(2).text()));
+            athlete.setAcademicYear(AcademicYear.find(cells.get(academicYearIndex).text()));
 
-            LocationParser locationParser = new LocationParser(cells.get(3).text());
+            LocationParser locationParser = new LocationParser(cells.get(locationIndex).text());
             locationParser.parse();
             athlete.setHomeTown(locationParser.getTown());
             athlete.setHomeState(locationParser.getState());

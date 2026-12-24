@@ -42,16 +42,7 @@ public class ArizonaScraper extends AbstractScraper {
     }
 
     Elements selectAthleteTableRowsFromPage(Document document) {
-        Elements tables = document.select("table");
-        if (!tables.isEmpty()) {
-            for (Element table : tables) {
-                Element caption = table.selectFirst("caption");
-                if (caption != null && caption.text().toLowerCase().contains("gymnastics roster")) {
-                    return table.select("tbody tr");
-                }
-            }
-        }
-        return null;
+        return selectSidearmRosterRows(document, "gymnastics roster");
     }
 
     Athlete parseAthleteRow(Element tableRowElement) {
@@ -86,6 +77,9 @@ public class ArizonaScraper extends AbstractScraper {
             athlete.setYear(this.year);
 
             String name = cells.get(nameIndex).text();
+            if (lastNameFirst && !name.contains(",")) {
+                lastNameFirst = false;
+            }
             String[] names = lastNameFirst ? NameParser.parseLastNameFirst(name) : NameParser.parse(name);
             athlete.setFirstName(names[0]);
             athlete.setLastName(names[1]);

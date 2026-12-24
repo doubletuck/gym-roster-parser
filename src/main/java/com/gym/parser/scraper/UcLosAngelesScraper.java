@@ -24,9 +24,13 @@ public class UcLosAngelesScraper extends AbstractScraper {
     }
 
     String buildRosterUrl() {
-        return String.format("%s/%d",
-                "https://uclabruins.com/sports/womens-gymnastics/roster",
-                this.year);
+        return (this.year >= 2027) ?
+                String.format("%s/season/%d?view=table",
+                        "https://uclabruins.com/sports/womens-gymnastics/roster",
+                        this.year) :
+                String.format("%s/%d",
+                        "https://uclabruins.com/sports/womens-gymnastics/roster",
+                        this.year);
     }
 
     Logger getLogger() {
@@ -34,7 +38,8 @@ public class UcLosAngelesScraper extends AbstractScraper {
     }
 
     Document getPageDocument() {
-        return getPageDocumentWithButtonClick();
+        // From the 2026-27 season the table is in the page itself; no button needs clicking.
+        return (this.year >= 2027) ? super.getPageDocument() : getPageDocumentWithButtonClick();
     }
 
     Elements selectAthleteTableRowsFromPage(Document document) {

@@ -132,6 +132,55 @@ public abstract class AbstractScraper {
         return Jsoup.parse(pageSource);
     }
 
+    /**
+     * Finds the athlete roster table on a Sidearm roster page and returns
+     * its body rows. Older pages give the table a caption such as
+     * "2025 Gymnastics Roster"; the layout introduced for the 2026-27
+     * season has no caption, so the table is then found by its column
+     * headers: one naming the athlete and one giving the class year.
+     * Staff tables (Name, Title) do not match.
+     *
+     * @param document    The roster web page.
+     * @param captionText Lowercase text the roster caption contains, such
+     *                    as "gymnastics roster".
+     * @return The table body rows, or null if no roster table is found.
+     */
+    static Elements selectSidearmRosterRows(Document document, String captionText) {
+        Elements tables = document.select("table");
+        for (Element table : tables) {
+            Element caption = table.selectFirst("caption");
+            if (caption != null && caption.text().toLowerCase().contains(captionText)) {
+                return table.select("tbody tr");
+            }
+        }
+        for (Element table : tables) {
+            List<String> headers = table.select("thead th").eachText().stream()
+                    .map(String::toLowerCase)
+                    .toList();
+            boolean hasName = headers.stream().anyMatch(h -> h.contains("name"));
+            boolean hasClass = headers.stream().anyMatch(h -> h.contains("year") || h.equals("yr.")
+                    || h.equals("class") || h.equals("cl."));
+            if (hasName && hasClass) {
+                return table.select("tbody tr");
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Returns the athlete rows on the roster pages. The athletes are the
+     * first table inside a {@code div.roster-players__group}. In each row
+     * the athlete's name is a {@code th} cell, so select cells with 
+     * {@code "th, td"}. Most of these pages need {@code ?view=table} in the
+     *  URL to render a table.
+     *
+     * @return The table body rows, or null if the table is not found.
+     */
+    static Elements selectRosterPlayersRows(Document document) {
+        Element table = document.selectFirst("div.roster-players__group table");
+        return table == null ? null : table.select("tbody tr");
+    }
+
     public abstract College getCollege();
     abstract String buildRosterUrl();
     abstract Logger getLogger();
