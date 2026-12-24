@@ -8,3 +8,6 @@ Go to the [Development Environment Setup](docs/development-setup.md) document fo
 
 ### Running a local environment
 Go to the [Using the Development Environment](docs/development-run.md) guide for instructions on running the application in a local environment.
+
+### Command line
+Run `bin/cli.sh --help` after `mvn package`. See [Command line interface](docs/development-run.md#command-line-interface).
