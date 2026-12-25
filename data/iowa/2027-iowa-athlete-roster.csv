@@ -1,20 +1,20 @@
 COLLEGE_CODE_NAME,YEAR,FIRST_NAME,LAST_NAME,ACADEMIC_YEAR,HOME_TOWN,HOME_STATE,HOME_COUNTRY,CLUB,EVENT
-IOWA,2027,Maggie,Ball,SO,Norman,OK,USA,,AA
-IOWA,2027,Jersey,Bingman,JR,Poquoson,VA,USA,,AA
-IOWA,2027,Daisy,Bowles,SO,Las Vegas,NV,USA,,AA
-IOWA,2027,Sophia,Cassese,FR,Princeton,NJ,USA,,AA
-IOWA,2027,Stella,DePaola,SO,Anthem,AZ,USA,,AA
-IOWA,2027,Emma,Friedman,FR,Woodbine,MD,USA,,AA
-IOWA,2027,Alyse,Karenbauer,SR,Mercer,PA,USA,,"VT,UB,FX"
-IOWA,2027,Cassie,Lee,JR,"Toronto, Ontario",,CAN,,"BB,FX"
+IOWA,2027,Maggie,Ball,SECOND_YR,Norman,OK,USA,,AA
+IOWA,2027,Jersey,Bingman,THIRD_YR,Poquoson,VA,USA,,AA
+IOWA,2027,Daisy,Bowles,SECOND_YR,Las Vegas,NV,USA,,AA
+IOWA,2027,Sophia,Cassese,FIRST_YR,Princeton,NJ,USA,,AA
+IOWA,2027,Stella,DePaola,SECOND_YR,Anthem,AZ,USA,,AA
+IOWA,2027,Emma,Friedman,FIRST_YR,Woodbine,MD,USA,,AA
+IOWA,2027,Alyse,Karenbauer,FOURTH_YR,Mercer,PA,USA,,"VT,UB,FX"
+IOWA,2027,Cassie,Lee,THIRD_YR,"Toronto, Ontario",,CAN,,"BB,FX"
 IOWA,2027,Caitlin,McWilliams,FIFTH_YR,Littleton,CO,USA,,"VT,UB,FX"
-IOWA,2027,Lindsey,Merdes,FR,Mequon,WI,USA,,AA
-IOWA,2027,Mackenzie,Osborne,FR,Alpharetta,GA,USA,,AA
-IOWA,2027,Ella,Schell,SR,Grand Blanc,MI,USA,,AA
-IOWA,2027,Sophie,Schriever,SO,Sandy,UT,USA,,AA
-IOWA,2027,Aurélie,Tran,JR,"Repentigny, Quebec",,CAN,,AA
-IOWA,2027,Sydney,Turner,JR,British Columbia,,CAN,,AA
-IOWA,2027,Leah,Urnikis,FR,O’Fallon,MO,USA,,AA
-IOWA,2027,Eva,Volpe,SR,Pearland,TX,USA,,"VT,BB,FX"
-IOWA,2027,Sydney,Williams,FR,Vacaville,CA,USA,,AA
-IOWA,2027,Reese,Wilson,JR,Cedar Rapids,IA,USA,,"VT,BB,FX"
+IOWA,2027,Lindsey,Merdes,FIRST_YR,Mequon,WI,USA,,AA
+IOWA,2027,Mackenzie,Osborne,FIRST_YR,Alpharetta,GA,USA,,AA
+IOWA,2027,Ella,Schell,FOURTH_YR,Grand Blanc,MI,USA,,AA
+IOWA,2027,Sophie,Schriever,SECOND_YR,Sandy,UT,USA,,AA
+IOWA,2027,Aurélie,Tran,THIRD_YR,"Repentigny, Quebec",,CAN,,AA
+IOWA,2027,Sydney,Turner,THIRD_YR,British Columbia,,CAN,,AA
+IOWA,2027,Leah,Urnikis,FIRST_YR,O’Fallon,MO,USA,,AA
+IOWA,2027,Eva,Volpe,FOURTH_YR,Pearland,TX,USA,,"VT,BB,FX"
+IOWA,2027,Sydney,Williams,FIRST_YR,Vacaville,CA,USA,,AA
+IOWA,2027,Reese,Wilson,THIRD_YR,Cedar Rapids,IA,USA,,"VT,BB,FX"
