@@ -37,32 +37,44 @@ public class ArkansasScraper extends AbstractScraper {
     Elements selectAthleteTableRowsFromPage(Document document) {
         Element element = document.getElementById("roster");
         if (element == null) {
-            return null;
+            return selectRosterPlayersRows(document);
         }
         return element.select("tbody tr");
     }
 
     Athlete parseAthleteRow(Element tableRowElement) {
         Athlete athlete = null;
-        Elements cells = tableRowElement.select("td");
-        if (!cells.isEmpty()) {
+
+        int nameIndex = 1;
+        int academicYearIndex = 2;
+        int locationIndex = 3;
+        int clubIndex = 4;
+        if (tableRowElement.selectFirst("th") == null) {
+            nameIndex = 0;
+            academicYearIndex = 1;
+            locationIndex = 2;
+            clubIndex = 3;
+        }
+
+        Elements cells = tableRowElement.select("th, td");
+        if (cells.size() > 1) {
             athlete = new Athlete();
             athlete.setCollege(getCollege());
             athlete.setYear(this.year);
 
-            String[] names = NameParser.parse(cells.get(0).text());
+            String[] names = NameParser.parse(cells.get(nameIndex).text());
             athlete.setFirstName(names[0]);
             athlete.setLastName(names[1]);
 
-            athlete.setAcademicYear(AcademicYear.find(cells.get(1).text()));
+            athlete.setAcademicYear(AcademicYear.find(cells.get(academicYearIndex).text()));
 
-            LocationParser locationParser = new LocationParser(cells.get(2).text());
+            LocationParser locationParser = new LocationParser(cells.get(locationIndex).text());
             locationParser.parse();
             athlete.setHomeTown(locationParser.getTown());
             athlete.setHomeState(locationParser.getState());
             athlete.setHomeCountry(locationParser.getCountry());
 
-            athlete.setClub(cells.get(3).text());
+            athlete.setClub(cells.get(clubIndex).text());
         }
         return athlete;
     }

@@ -26,7 +26,8 @@ public class BowlingGreenStateScraper extends AbstractScraper {
     }
 
     String buildRosterUrl() {
-        return (this.year >=  2015 || this.year <= 2009) ?
+        // From the 2026-27 season the site names seasons as e.g. 2026-27.
+        return (this.year <= 2026 && this.year >= 2015 || this.year <= 2009) ?
                 String.format("%s/%d",
                         "https://bgsufalcons.com/sports/womens-gymnastics/roster",
                         this.year) :

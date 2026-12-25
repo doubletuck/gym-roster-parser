@@ -56,7 +56,11 @@ public class BoiseStateScraper extends AbstractScraper {
         int eventIndex = 2;
         int academicYearIndex = 4;
         int locationIndex = 5;
-        int clubIndex = 7;
+        int clubIndex = 6;
+
+        if (this.year <= 2026 && this.year > 2017) {
+            clubIndex = 7;
+        }
 
         if (this.year == 2022) {
             nameIndex = 0;
