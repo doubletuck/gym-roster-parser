@@ -42,6 +42,6 @@ A season is named by its spring year everywhere: `2027` is the 2026-27 season.
 ## data/ conventions
 
 - Layout: `data/<college>/<year>-<college>-athlete-roster.csv` (college = lowercase `College` enum name) and `data/<college>/<college>-staff-roster.csv`.
-- Staff CSVs are written by hand; no code produces them. Don't regenerate or reformat them.
+- Staff CSVs are written by hand; no code produces them. Don't regenerate or reformat them. Their format, roles and inclusion rules are in `docs/data-staff-roster.md`.
 - Athlete CSVs started as scrapes but contain the user's manual corrections, which cannot be told apart from scraped values. Never overwrite or rewrite an existing athlete CSV without asking (don't use `scrape --overwrite` on existing years). To check an existing year against the site, use `compare` (read-only) or `compare --save-scraped <dir outside data/>`.
-- Files use `\n` line endings and the header `COLLEGE_CODE_NAME,YEAR,FIRST_NAME,LAST_NAME,ACADEMIC_YEAR,HOME_TOWN,HOME_STATE,HOME_COUNTRY,CLUB,EVENT`.
+- Files use `\n` line endings. Athlete files have the header `COLLEGE_CODE_NAME,YEAR,FIRST_NAME,LAST_NAME,ACADEMIC_YEAR,HOME_TOWN,HOME_STATE,HOME_COUNTRY,CLUB,EVENT`.
