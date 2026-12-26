@@ -59,6 +59,7 @@ class CompareCommand extends AbstractRosterCommand {
 
         out.printf("Comparing %d %s for %d with %s (values shown as: on file -> on site)%n",
                 colleges.size(), colleges.size() == 1 ? "college" : "colleges", year, dataDir);
+        reportCollegesWithoutTeam();
 
         for (int i = 0; i < colleges.size(); i++) {
             College college = colleges.get(i);
@@ -90,6 +91,10 @@ class CompareCommand extends AbstractRosterCommand {
 
         out.printf("%nSummary for %d: %d identical, %d with differences, %d failed.%n",
                 year, identical.size(), different.size(), failures.size());
+        String skipped = skippedSummary();
+        if (skipped != null) {
+            out.printf("  %s.%n", skipped);
+        }
         if (!different.isEmpty()) {
             out.printf("  Differences: %s%n", different.stream().map(College::name).collect(Collectors.joining(", ")));
         }

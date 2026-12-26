@@ -35,6 +35,7 @@ class ScrapeCommand extends AbstractRosterCommand {
         List<College> colleges = selectedColleges();
         List<String> failures = new ArrayList<>();
         List<Athlete> toStandardOutput = new ArrayList<>();
+        reportCollegesWithoutTeam();
 
         for (int i = 0; i < colleges.size(); i++) {
             College college = colleges.get(i);
@@ -67,6 +68,10 @@ class ScrapeCommand extends AbstractRosterCommand {
             for (String failure : failures) {
                 err().printf("  FAILED %s%n", failure);
             }
+        }
+        String skipped = skippedSummary();
+        if (skipped != null) {
+            err().printf("%s.%n", skipped);
         }
         err().flush();
         return failures.isEmpty() ? 0 : 1;

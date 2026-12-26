@@ -8,7 +8,10 @@ import picocli.CommandLine.Spec;
 
 import java.util.concurrent.Callable;
 
-@Command(name = "list", description = "List the colleges that have a scraper.")
+@Command(name = "list", description = {
+        "List the colleges that have a scraper.",
+        "Each line is the college's name, followed by its first or last season where known."
+})
 class ListCommand implements Callable<Integer> {
 
     @Spec
@@ -17,7 +20,10 @@ class ListCommand implements Callable<Integer> {
     @Override
     public Integer call() {
         for (College college : ScraperRegistry.supportedColleges()) {
-            spec.commandLine().getOut().println(college.name());
+            String seasons = Seasons.describe(college);
+            spec.commandLine().getOut().println(seasons.isEmpty()
+                    ? college.name()
+                    : String.format("%-20s %s", college.name(), seasons));
         }
         return 0;
     }

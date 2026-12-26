@@ -10,6 +10,8 @@ import java.io.StringWriter;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -48,9 +50,42 @@ public class GymRosterCommandTest {
     }
 
     @Test
-    public void allSelectsEverySupportedCollege() {
+    public void listShowsKnownSeasons() {
+        assertEquals(0, run("list"));
+        List<String> lines = out.toString().strip().lines().toList();
+        assertTrue(lines.contains(String.format("%-20s %s", "FISK", "seasons 2023-2026")), out.toString());
+        assertTrue(lines.contains(String.format("%-20s %s", "CLEMSON", "first season 2024")), out.toString());
+        assertTrue(lines.contains("FLORIDA"), out.toString());
+    }
+
+    @Test
+    public void allSelectsEverySupportedCollegeWithATeamThatSeason() {
         AbstractRosterCommand command = parse("scrape", "--all", "-y", "2027");
-        assertEquals(List.copyOf(ScraperRegistry.supportedColleges()), command.selectedColleges());
+        List<College> expected = ScraperRegistry.supportedColleges().stream()
+                .filter(college -> college.hasTeamIn(2027))
+                .toList();
+        assertEquals(expected, command.selectedColleges());
+        assertFalse(command.selectedColleges().contains(College.FISK));
+        assertTrue(command.collegesWithoutTeam().contains(College.FISK));
+        assertTrue(command.collegesWithoutTeam().contains(College.IOWASTATE));
+        assertTrue(command.skippedSummary().startsWith("Skipped "), command.skippedSummary());
+
+        AbstractRosterCommand earlier = parse("compare", "--all", "-y", "2023");
+        assertTrue(earlier.selectedColleges().contains(College.FISK));
+        assertFalse(earlier.selectedColleges().contains(College.CLEMSON));
+    }
+
+    @Test
+    public void namedCollegesSkipNothing() {
+        AbstractRosterCommand command = parse("scrape", "-c", "florida", "-y", "2027");
+        assertEquals(List.of(), command.collegesWithoutTeam());
+        assertNull(command.skippedSummary());
+    }
+
+    @Test
+    public void collegeWithoutATeamThatSeasonIsRejected() {
+        assertEquals(2, run("scrape", "-c", "florida,fisk", "-y", "2027"));
+        assertTrue(err.toString().contains("No team in 2027 for: FISK (seasons 2023-2026)."), err.toString());
     }
 
     @Test

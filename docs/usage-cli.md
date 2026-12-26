@@ -29,6 +29,16 @@ List the colleges that have a scraper.
 bin/cli.sh list
 ```
 
+Each line is a college's name. Where gym-common records when a program started or ended, the line also shows it:
+
+```
+CLEMSON              first season 2024
+FISK                 seasons 2023-2026
+```
+
+## Seasons without a team
+gym-common's `College` enum records the first and last seasons of programs that started or closed. `--all` leaves out every college that had no team in the requested season: each one is reported on standard error as skipped, and the run's summary lists them. Skipped colleges are not failures. Naming such a college with `-c` is an invalid argument (exit code `2`), for example `No team in 2027 for: FISK (seasons 2023-2026).`
+
 ## Scrape command
 Scrape athlete rosters.
 
@@ -38,7 +48,7 @@ The `scrape` command scrapes college rosters for a given year. By default, the r
 |---|---|---|
 | `-y`, `--year YEAR` | Required | The season to scrape, referenced by its spring year. For example, `-y 2027` is the 2026-27 season. |
 | `-c`, `--college COLLEGE` | Required, unless `--all` is given | The college to scrape, by its enum name in any case (e.g. `florida`). Repeat the option or separate names with commas to scrape several: `-c florida,lsu`. The `list` command shows the names. |
-| `--all` | Required, unless `-c` is given | Scrape every supported college. |
+| `--all` | Required, unless `-c` is given | Scrape every supported college that had a team in the season (see [Seasons without a team](#seasons-without-a-team)). |
 | `-o`, `--output-dir DIR` | Optional | Write one CSV file per college under `DIR`, e.g. `-o data`. Without it, the rosters are printed to standard output and no file is written. |
 | `--overwrite` | Optional | With `-o`, replace roster files that already exist. Without it, existing files are skipped and reported as failed. |
 | `-h`, `--help` | Optional | Show the command's options and exit. |
@@ -66,7 +76,7 @@ Scrape athlete rosters and report how they differ from the roster files on recor
 |---|---|---|
 | `-y`, `--year YEAR` | Required | The season to compare, referenced by its spring year. For example, `-y 2026` is the 2025-26 season. |
 | `-c`, `--college COLLEGE` | Required, unless `--all` is given | The college to compare, by its enum name in any case. Repeat the option or separate names with commas: `-c florida,lsu`. |
-| `--all` | Required, unless `-c` is given | Compare every supported college. |
+| `--all` | Required, unless `-c` is given | Compare every supported college that had a team in the season (see [Seasons without a team](#seasons-without-a-team)). |
 | `--data-dir DIR` | Optional | The directory holding the roster files on record. Default: this repository's `data/` directory. |
 | `--save-scraped DIR` | Optional | Also write each fresh scrape under `DIR`, in the same layout as the data directory, for review. Files there are replaced. Must not be the data directory. |
 | `-h`, `--help` | Optional | Show the command's options and exit. |

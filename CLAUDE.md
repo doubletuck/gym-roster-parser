@@ -7,7 +7,7 @@ A season is named by its spring year everywhere: `2027` is the 2026-27 season.
 ## Build and test
 
 - `mvn package` builds `target/gym-roster-parser.jar` and runs the tests. Tests make no network calls.
-- `gym-common` (the `College` and `AcademicYear` enums) comes from GitHub Packages. Maven authenticates with the token in `~/.m2/settings.xml` (server id `github`). Never ask for the token, print it, or read that file aloud. If the dependency fails to resolve, tell the user; see `docs/development-setup.md`.
+- `gym-common` (the `College`, `AcademicYear` and `StaffRole` enums) comes from GitHub Packages. `College` records each program's first and last seasons where known (`hasTeamIn(season)`); `--all` skips colleges with no team that season, and the data tests reject files outside a college's seasons. Maven authenticates with the token in `~/.m2/settings.xml` (server id `github`). Never ask for the token, print it, or read that file aloud. If the dependency fails to resolve, tell the user; see `docs/development-setup.md`.
 - CLI: `bin/cli.sh list | scrape | compare` (needs the jar). Options are in `docs/usage-cli.md`. A full `--all` scrape is slow (Selenium sites take several seconds each).
 - Logs from every run go to `logs/application.log` (appended, git-ignored). The CLI prints only progress and reports; look in the log for each row a scraper parsed and for stack traces.
 
@@ -24,7 +24,7 @@ A season is named by its spring year everywhere: `2027` is the 2026-27 season.
 
 ## Adding a college
 
-1. The college must exist in the `College` enum in `gym-common`. If it does not, it needs a gym-common release first; ask the user.
+1. The college must exist in the `College` enum in `gym-common`. If it does not, it needs a gym-common release first; ask the user. The same goes for a program that starts or closes: its first or last season is set on `College`.
 2. Copy the closest existing scraper (one on the same site platform: most sites are Sidearm, with URLs like `.../sports/womens-gymnastics/roster/<year>`). Name it `<College>Scraper`.
 3. Register it in `ScraperRegistry` and run `mvn package`; `ScraperRegistryTest` checks every registered scraper.
 4. Try it: `bin/cli.sh scrape -c <college> -y <year>` prints CSV to stdout without writing files.

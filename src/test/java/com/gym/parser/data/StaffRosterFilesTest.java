@@ -43,8 +43,6 @@ public class StaffRosterFilesTest {
     private static final Pattern YEAR = Pattern.compile("\\d{4}");
     private static final Pattern HTML_ENTITY = Pattern.compile("&(#\\d+|#x\\p{XDigit}+|[a-zA-Z]+);");
     private static final CSVFormat LINE_FORMAT = CSVFormat.RFC4180;
-    /** Folders for programs that closed before gym-common had a College entry for them. */
-    private static final Set<String> FOLDERS_WITHOUT_COLLEGE = Set.of("massachusetts");
 
     static Stream<Path> staffFiles() throws IOException {
         try (Stream<Path> files = Files.list(DATA_DIR)) {
@@ -67,7 +65,7 @@ public class StaffRosterFilesTest {
         try (Stream<Path> dirs = Files.list(DATA_DIR)) {
             for (Path dir : dirs.filter(Files::isDirectory).sorted().toList()) {
                 String college = dir.getFileName().toString();
-                if (!collegeNames.contains(college) && !FOLDERS_WITHOUT_COLLEGE.contains(college)) {
+                if (!collegeNames.contains(college)) {
                     problems.add(dir + ": folder name is not a lowercase College enum name");
                 }
                 String expected = college + STAFF_SUFFIX;
@@ -121,6 +119,7 @@ public class StaffRosterFilesTest {
     @MethodSource("staffFiles")
     public void rowsFollowTheFormat(Path file) throws IOException {
         String college = file.getParent().getFileName().toString().toUpperCase();
+        College collegeEnum = College.find(college);
         List<String> lines = Files.readAllLines(file, StandardCharsets.UTF_8);
         List<String> problems = new ArrayList<>();
         if (lines.isEmpty() || !lines.get(0).equals(HEADER)) {
@@ -167,6 +166,10 @@ public class StaffRosterFilesTest {
                 problems.add(at + "YEAR is not a four-digit year: '" + year + "'");
             } else {
                 int season = Integer.parseInt(year);
+                if (collegeEnum != null && !collegeEnum.hasTeamIn(season)) {
+                    problems.add(at + "season " + season + " is outside the college's seasons ("
+                            + seasons(collegeEnum) + ")");
+                }
                 if (previousYear != null && season > previousYear) {
                     problems.add(at + "season " + season + " comes after " + previousYear + "; seasons go newest first");
                 }
@@ -189,6 +192,11 @@ public class StaffRosterFilesTest {
             }
         }
         assertEquals(List.of(), problems, file.toString());
+    }
+
+    static String seasons(College college) {
+        return "first " + (college.getFirstSeason() == null ? "unknown" : college.getFirstSeason())
+                + ", last " + (college.getLastSeason() == null ? "unknown" : college.getLastSeason());
     }
 
     private static boolean isStaffRole(String role) {
