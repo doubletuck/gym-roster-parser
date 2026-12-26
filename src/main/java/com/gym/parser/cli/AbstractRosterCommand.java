@@ -39,13 +39,23 @@ abstract class AbstractRosterCommand implements Callable<Integer> {
                         + "Run 'list' for the names.")
         List<College> colleges;
 
-        @Option(names = "--all", required = true, description = "Every supported college.")
+        @Option(names = "--all", required = true,
+                description = "Every supported college that had a team in the season.")
         boolean all;
     }
 
+    /**
+     * Returns the colleges to process: those named with {@code -c}, or with
+     * {@code --all} every supported college that had a team in the season.
+     *
+     * @throws CommandLine.ParameterException if a named college has no
+     *         scraper or had no team in the season.
+     */
     List<College> selectedColleges() {
         if (selection.all) {
-            return new ArrayList<>(ScraperRegistry.supportedColleges());
+            return ScraperRegistry.supportedColleges().stream()
+                    .filter(college -> college.hasTeamIn(year))
+                    .toList();
         }
         Set<College> colleges = new LinkedHashSet<>(selection.colleges);
         List<String> unsupported = colleges.stream()
@@ -56,7 +66,53 @@ abstract class AbstractRosterCommand implements Callable<Integer> {
             throw new CommandLine.ParameterException(spec.commandLine(),
                     "No scraper exists for: " + String.join(", ", unsupported) + ". Run 'list' to see the supported colleges.");
         }
+        List<String> noTeam = colleges.stream()
+                .filter(college -> !college.hasTeamIn(year))
+                .map(college -> college.name() + " (" + Seasons.describe(college) + ")")
+                .toList();
+        if (!noTeam.isEmpty()) {
+            throw new CommandLine.ParameterException(spec.commandLine(),
+                    "No team in " + year + " for: " + String.join(", ", noTeam) + ".");
+        }
         return new ArrayList<>(colleges);
+    }
+
+    /**
+     * Returns the supported colleges that {@code --all} leaves out because
+     * they had no team in the season. Empty when colleges are named.
+     */
+    List<College> collegesWithoutTeam() {
+        if (!selection.all) {
+            return List.of();
+        }
+        return ScraperRegistry.supportedColleges().stream()
+                .filter(college -> !college.hasTeamIn(year))
+                .toList();
+    }
+
+    /**
+     * Reports on standard error each college that {@code --all} leaves out.
+     */
+    void reportCollegesWithoutTeam() {
+        for (College college : collegesWithoutTeam()) {
+            err().printf("%s %d: skipped, no team that season (%s)%n", college, year, Seasons.describe(college));
+        }
+        err().flush();
+    }
+
+    /**
+     * Describes the colleges {@code --all} left out, for a run's summary.
+     *
+     * @return e.g. "Skipped 2 with no team in 2027: FISK, IOWASTATE", or
+     *         null if none were left out.
+     */
+    String skippedSummary() {
+        List<College> skipped = collegesWithoutTeam();
+        if (skipped.isEmpty()) {
+            return null;
+        }
+        return String.format("Skipped %d with no team in %d: %s", skipped.size(), year,
+                String.join(", ", skipped.stream().map(College::name).toList()));
     }
 
     /**

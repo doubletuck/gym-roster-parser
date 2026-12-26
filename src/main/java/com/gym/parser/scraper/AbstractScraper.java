@@ -2,6 +2,7 @@ package com.gym.parser.scraper;
 
 import com.doubletuck.gym.common.model.College;
 import com.gym.parser.model.Athlete;
+import com.gym.parser.model.StaffListing;
 import io.github.bonigarcia.wdm.WebDriverManager;
 import lombok.Getter;
 import org.jsoup.Connection;
@@ -21,6 +22,7 @@ import org.slf4j.Logger;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 @Getter
 public abstract class AbstractScraper {
@@ -59,13 +61,114 @@ public abstract class AbstractScraper {
         return athleteList;
     }
 
+    /**
+     * Reads every staff table on the roster page: coaching and support
+     * staff alike, in page order. Uses the same page fetch as
+     * {@link #parseAthletes()}. If the roster page has no staff table,
+     * reads the coaches page from {@link #buildCoachesUrl()} instead.
+     *
+     * @return The people listed, or an empty list if neither page has a staff table.
+     */
+    public List<StaffListing> parseStaff() {
+        getLogger().info("{} - Commence scraping for the staff roster for season {} using the web page url {}.", getCollege(), getYear(), getRosterUrl());
+        List<StaffListing> staff = selectStaffListings(getPageDocument());
+        String coachesUrl = buildCoachesUrl();
+        if (staff.isEmpty() && coachesUrl != null) {
+            getLogger().info("{} - No staff table on the roster page; trying the coaches page {}.", getCollege(), coachesUrl);
+            staff = selectStaffListings(fetchDocument(coachesUrl));
+        }
+        for (StaffListing listing : staff) {
+            getLogger().info("{} - Found staff listing: {}", getCollege(), listing);
+        }
+        getLogger().info("{} - Finished scraping the staff roster for season {}. Found {} people.", getCollege(), getYear(), staff.size());
+        return staff;
+    }
+
+    /**
+     * Finds the staff tables on a roster page: tables whose header row has
+     * a "Name" column and a "Title" column. Both Sidearm pages and the
+     * roster-players layout use such tables. Some sites head the title
+     * column "Position" instead, so that is accepted in a table with no
+     * athlete columns (class, height, hometown). In each body row the name
+     * may be a {@code th} or a {@code td} cell.
+     *
+     * @return The people listed, in page order; empty if there is no staff table.
+     */
+    static List<StaffListing> selectStaffListings(Document document) {
+        List<StaffListing> staff = new ArrayList<>();
+        for (Element table : document.select("table")) {
+            Elements headerRows = table.select("thead tr");
+            if (headerRows.isEmpty()) {
+                Element first = table.selectFirst("tr:has(th)");
+                if (first == null) {
+                    continue;
+                }
+                headerRows = new Elements(first);
+            }
+            List<String> headers = headerRows.last().select("th, td").eachText().stream()
+                    .map(text -> text.trim().toLowerCase(Locale.ROOT))
+                    .toList();
+            int nameIndex = headers.indexOf("name");
+            if (nameIndex < 0) {
+                nameIndex = headers.indexOf("full name");
+            }
+            int titleIndex = headers.indexOf("title");
+            if (titleIndex < 0 && headers.stream().noneMatch(AbstractScraper::isAthleteColumn)) {
+                titleIndex = headers.indexOf("position");
+            }
+            if (nameIndex < 0 || titleIndex < 0) {
+                continue;
+            }
+            Elements bodyRows = table.select("tbody tr");
+            bodyRows.removeAll(headerRows);
+            for (Element row : bodyRows) {
+                Elements cells = row.select("> th, > td");
+                if (cells.size() <= Math.max(nameIndex, titleIndex)) {
+                    continue;
+                }
+                String name = cells.get(nameIndex).text().trim();
+                if (!name.isEmpty()) {
+                    staff.add(new StaffListing(name, cells.get(titleIndex).text().trim()));
+                }
+            }
+        }
+        return staff;
+    }
+
+    /**
+     * The page that lists the season's coaches when the roster page does
+     * not. By default, for Sidearm roster URLs such as
+     * {@code .../sports/womens-gymnastics/roster/2027?view=2}, the matching
+     * {@code .../sports/womens-gymnastics/coaches/2027}.
+     *
+     * @return The URL, or null if there is no such page.
+     */
+    String buildCoachesUrl() {
+        return sidearmCoachesUrl(getRosterUrl());
+    }
+
+    static String sidearmCoachesUrl(String rosterUrl) {
+        if (rosterUrl == null) {
+            return null;
+        }
+        String path = rosterUrl.replaceFirst("[?#].*$", "");
+        if (!path.matches("https?://[^/]+/sports/[^/]+/roster(/[^/]+)?/?")) {
+            return null;
+        }
+        return path.replaceFirst("/roster(?=/|$)", "/coaches").replaceFirst("/$", "");
+    }
+
     Document getPageDocument() {
-        Connection connection = Jsoup.connect(getRosterUrl());
+        return fetchDocument(getRosterUrl());
+    }
+
+    Document fetchDocument(String url) {
+        Connection connection = Jsoup.connect(url);
         Document document;
         try {
             document = connection.get();
         } catch (IOException e) {
-            getLogger().error("{} - Could not connect to web page url {}.", getCollege(), getRosterUrl());
+            getLogger().error("{} - Could not connect to web page url {}.", getCollege(), url);
             getLogger().error("{} - ", getCollege(), e);
             throw new RuntimeException(e);
         }
@@ -165,6 +268,11 @@ public abstract class AbstractScraper {
             }
         }
         return null;
+    }
+
+    private static boolean isAthleteColumn(String header) {
+        return header.contains("year") || header.contains("class") || header.equals("yr.") || header.equals("cl.")
+                || header.equals("ht.") || header.contains("height") || header.contains("hometown");
     }
 
     /**
