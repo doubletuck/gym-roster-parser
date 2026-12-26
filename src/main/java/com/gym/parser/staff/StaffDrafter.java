@@ -4,6 +4,7 @@ import com.doubletuck.gym.common.model.College;
 import com.doubletuck.gym.common.model.StaffRole;
 import com.gym.parser.model.StaffListing;
 import com.gym.parser.model.StaffMember;
+import com.gym.parser.model.StaffSource;
 import com.gym.parser.util.StaffTitleParser;
 
 import java.util.ArrayList;
@@ -19,7 +20,8 @@ import java.util.Set;
  * Turns the staff listed on a roster page into draft rows for a staff
  * roster file, for a person to review before adding them by hand.
  *
- * <p>Only titles that {@link StaffTitleParser} maps to a role become rows.
+ * <p>Only titles that {@link StaffTitleParser} maps to a role become rows,
+ * with the source {@link StaffSource#SITE}.
  * Names are split into first and last name the way the college's staff
  * file already records that person, if it does. Otherwise a quoted
  * nickname and a leading military rank are dropped, the first word is the
@@ -117,7 +119,7 @@ public final class StaffDrafter {
                         listing.name(), first, last));
             }
         }
-        return new StaffMember(college, year, first, last == null ? "" : last, role, listing.title());
+        return new StaffMember(college, year, first, last == null ? "" : last, role, listing.title(), StaffSource.SITE);
     }
 
     /**

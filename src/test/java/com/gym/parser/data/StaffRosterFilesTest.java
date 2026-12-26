@@ -2,6 +2,7 @@ package com.gym.parser.data;
 
 import com.doubletuck.gym.common.model.College;
 import com.doubletuck.gym.common.model.StaffRole;
+import com.gym.parser.model.StaffSource;
 import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVParser;
 import org.apache.commons.csv.CSVRecord;
@@ -38,8 +39,8 @@ public class StaffRosterFilesTest {
 
     private static final Path DATA_DIR = Path.of("data");
     private static final String STAFF_SUFFIX = "-staff-roster.csv";
-    private static final String HEADER = "COLLEGE_CODE_NAME,YEAR,FIRST_NAME,LAST_NAME,ROLE,TITLE";
-    private static final int COLUMNS = 6;
+    private static final String HEADER = "COLLEGE_CODE_NAME,YEAR,FIRST_NAME,LAST_NAME,ROLE,TITLE,SOURCE";
+    private static final int COLUMNS = 7;
     private static final Pattern YEAR = Pattern.compile("\\d{4}");
     private static final Pattern HTML_ENTITY = Pattern.compile("&(#\\d+|#x\\p{XDigit}+|[a-zA-Z]+);");
     private static final CSVFormat LINE_FORMAT = CSVFormat.RFC4180;
@@ -158,6 +159,7 @@ public class StaffRosterFilesTest {
             String lastName = values.get(3);
             String role = values.get(4);
             String title = values.get(5);
+            String source = values.get(6);
 
             if (!code.equals(college)) {
                 problems.add(at + "COLLEGE_CODE_NAME is '" + code + "', expected " + college);
@@ -186,6 +188,9 @@ public class StaffRosterFilesTest {
             }
             if (HTML_ENTITY.matcher(title).find()) {
                 problems.add(at + "TITLE contains an HTML entity; decode it: '" + title + "'");
+            }
+            if (!source.isEmpty() && Arrays.stream(StaffSource.values()).noneMatch(value -> value.name().equals(source))) {
+                problems.add(at + "SOURCE is not empty or a StaffSource name: '" + source + "'");
             }
             if (!peopleBySeason.add(year + "," + firstName + "," + lastName)) {
                 problems.add(at + firstName + " " + lastName + " appears more than once in " + year);

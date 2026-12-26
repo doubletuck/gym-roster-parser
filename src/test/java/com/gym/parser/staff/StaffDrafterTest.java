@@ -3,6 +3,7 @@ package com.gym.parser.staff;
 import com.doubletuck.gym.common.model.StaffRole;
 import com.gym.parser.model.StaffListing;
 import com.gym.parser.model.StaffMember;
+import com.gym.parser.model.StaffSource;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -14,11 +15,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class StaffDrafterTest {
 
     private static final List<StaffMember> ON_FILE = List.of(
-            new StaffMember(LSU, 2026, "Jay", "Clark", StaffRole.HEAD_COACH, ""),
-            new StaffMember(LSU, 2026, "Courtney", "McCool Griffeth", StaffRole.ASSOC_HEAD_COACH, ""),
-            new StaffMember(LSU, 2026, "Garrett", "Griffeth", StaffRole.ASST_COACH, ""),
-            new StaffMember(LSU, 2026, "Ashleigh", "Clare-Kearney", StaffRole.ASST_COACH, ""),
-            new StaffMember(LSU, 2025, "Ashleigh", "Clare-Kearney", StaffRole.ASST_COACH, ""));
+            new StaffMember(LSU, 2026, "Jay", "Clark", StaffRole.HEAD_COACH, "", null),
+            new StaffMember(LSU, 2026, "Courtney", "McCool Griffeth", StaffRole.ASSOC_HEAD_COACH, "", null),
+            new StaffMember(LSU, 2026, "Garrett", "Griffeth", StaffRole.ASST_COACH, "", null),
+            new StaffMember(LSU, 2026, "Ashleigh", "Clare-Kearney", StaffRole.ASST_COACH, "", null),
+            new StaffMember(LSU, 2025, "Ashleigh", "Clare-Kearney", StaffRole.ASST_COACH, "", null));
 
     @Test
     public void coachesBecomeRowsMostSeniorFirstAndSupportStaffIsLeftOut() {
@@ -29,8 +30,8 @@ public class StaffDrafterTest {
                 new StaffListing("Bri Jaso", "Special Assistant to the Head Coach")), List.of());
 
         assertEquals(List.of(
-                new StaffMember(LSU, 2027, "Jay", "Clark", StaffRole.HEAD_COACH, "Head Coach"),
-                new StaffMember(LSU, 2027, "Haleigh", "Bryant", StaffRole.ASST_COACH, "Assistant Coach")), draft.rows());
+                new StaffMember(LSU, 2027, "Jay", "Clark", StaffRole.HEAD_COACH, "Head Coach", StaffSource.SITE),
+                new StaffMember(LSU, 2027, "Haleigh", "Bryant", StaffRole.ASST_COACH, "Assistant Coach", StaffSource.SITE)), draft.rows());
         assertEquals(List.of(
                 new StaffListing("Katie Copeland", "Director of Operations"),
                 new StaffListing("Bri Jaso", "Special Assistant to the Head Coach")), draft.support());
