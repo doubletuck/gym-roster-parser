@@ -31,8 +31,10 @@ public class StaffDrafterTest {
         assertEquals(List.of(
                 new StaffMember(LSU, 2027, "Jay", "Clark", StaffRole.HEAD_COACH, "Head Coach"),
                 new StaffMember(LSU, 2027, "Haleigh", "Bryant", StaffRole.ASST_COACH, "Assistant Coach")), draft.rows());
-        assertEquals(List.of(new StaffListing("Katie Copeland", "Director of Operations")), draft.support());
-        assertEquals(List.of(new StaffListing("Bri Jaso", "Special Assistant to the Head Coach")), draft.unrecognized());
+        assertEquals(List.of(
+                new StaffListing("Katie Copeland", "Director of Operations"),
+                new StaffListing("Bri Jaso", "Special Assistant to the Head Coach")), draft.support());
+        assertEquals(List.of(), draft.unrecognized());
     }
 
     @Test
@@ -47,13 +49,40 @@ public class StaffDrafterTest {
     }
 
     @Test
-    public void newLongNamesAreFlaggedForTheirSplit() {
+    public void newLongNamesKeepTheFirstWordAsTheFirstNameAndAreFlagged() {
         StaffDrafter.Draft draft = StaffDrafter.draft(LSU, 2027, List.of(
-                new StaffListing("Mary Ann De Luca", "Assistant Coach")), List.of());
+                new StaffListing("Kaitlin De Guzman", "Assistant Coach")), List.of());
 
+        StaffMember row = draft.rows().getFirst();
+        assertEquals("Kaitlin", row.firstName());
+        assertEquals("De Guzman", row.lastName());
         assertTrue(draft.notes().contains(
-                "Mary Ann De Luca is new to the staff file; check the name split: first \"Mary Ann De\", last \"Luca\""),
+                "Kaitlin De Guzman is new to the staff file; check the name split: first \"Kaitlin\", last \"De Guzman\""),
                 draft.notes().toString());
+    }
+
+    @Test
+    public void quotedNicknamesAndMilitaryRanksAreDroppedAndFlagged() {
+        StaffDrafter.Draft draft = StaffDrafter.draft(LSU, 2027, List.of(
+                new StaffListing("Dawnita \"Nita\" Teague", "Head Coach"),
+                new StaffListing("Lt Col Jessa Liegl", "Assistant Coach"),
+                new StaffListing("Capt. Sam Major", "Assistant Coach")), List.of());
+
+        assertEquals(List.of("Dawnita Teague", "Jessa Liegl", "Sam Major"),
+                draft.rows().stream().map(row -> row.firstName() + " " + row.lastName()).toList());
+        assertTrue(draft.notes().contains(
+                "Lt Col Jessa Liegl is new to the staff file; check the name split: first \"Jessa\", last \"Liegl\""),
+                draft.notes().toString());
+    }
+
+    @Test
+    public void aCleanedNameMatchesTheStaffFile() {
+        StaffDrafter.Draft draft = StaffDrafter.draft(LSU, 2027, List.of(
+                new StaffListing("Maj Jay Clark", "Head Coach")), ON_FILE);
+
+        assertEquals("Clark", draft.rows().getFirst().lastName());
+        assertTrue(draft.notes().stream().noneMatch(note -> note.contains("name split")
+                || note.contains("not on staff")), draft.notes().toString());
     }
 
     @Test

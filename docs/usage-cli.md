@@ -108,15 +108,17 @@ Give exactly one of `-c` or `--all`.
 
 #### Example: Drafts the 2027 coaching staff for every college and saves the drafts and the review notes.
 ```shell
-bin/cli.sh staff --all -y 2027 > staff-2027.csv 2> staff-2027-review.txt
+mkdir -p temp/staff
+bin/cli.sh staff --all -y 2027 > temp/staff/2027-drafts.csv 2> temp/staff/2027-notes.txt
 ```
+`temp/` is ignored by git, so drafts kept there for review are never committed.
 For each college, `staff` reads the staff tables (any table with Name and Title columns) on the page its athlete scraper loads. If that page has none, it tries the Sidearm coaches page (`.../coaches/<season>`). Each title is mapped to a `ROLE`, and the title is kept as `TITLE`:
 
-- Titles that clearly name one coaching role become rows, most senior first. "Co-Head Coach" is `HEAD_COACH` and "Interim Head Coach" is `ACTING_HEAD_COACH`; a title with other duties, such as "Assistant Coach / Recruiting Coordinator", takes its coaching role.
-- Titles that mention coaching but match no role with certainty, such as "Head Coach Emeritus", "Graduate Assistant" or "Assistant to the Head Coach", are reported as `NOT RECOGNIZED` and left out, for you to decide. So are titles that direct the program itself, such as "Director of Women's Gymnastics": some colleges give that title to their head coach.
-- Support staff titles (operations, athletic trainers, strength and conditioning, managers, and so on) are listed as left out.
+- Titles that clearly name one coaching role become rows, most senior first. "Co-Head Coach" is `HEAD_COACH`, "Interim Head Coach" is `ACTING_HEAD_COACH`, "Graduate Assistant" is `GRADUATE_ASST_COACH` and "Coaching Assistant" is `ASST_COACH`; a title with other duties, such as "Assistant Coach / Recruiting Coordinator", takes its coaching role.
+- Titles that mention coaching but match no role with certainty, such as "Head Coach Emeritus" or "Volunteer Assistant", are reported as `NOT RECOGNIZED` and left out, for you to decide. So are titles that direct the program itself, such as "Director of Women's Gymnastics": some colleges give that title to their head coach.
+- Support staff titles (operations, athletic trainers, strength and conditioning, managers, "Assistant to the Head Coach", and so on) are listed as left out.
 
-Names are split into first and last name the way the college's staff file already records that person, so compound surnames stay whole. A new name of more than two words is flagged so that you can check its split. Compared with the latest earlier season on file, the report notes who is new, whose role changed, and who is no longer listed as a coach. It also says if the file already has rows for the season.
+Names are split into first and last name the way the college's staff file already records that person, so compound surnames stay whole. For a new name, a quoted nickname and a leading military rank are dropped ("Lt Col Jessa Liegl" is Jessa Liegl), the first word is the first name and the rest is the last name ("Kaitlin De Guzman" is Kaitlin, De Guzman). A new name that was changed or has more than two words is flagged so that you can check its split. Compared with the latest earlier season on file, the report notes who is new, whose role changed, and who is no longer listed as a coach. It also says if the file already has rows for the season.
 
 The drafts are printed to standard output in the staff roster format, with a header, and the review notes to standard error.
 

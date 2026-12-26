@@ -18,8 +18,11 @@ import java.util.Set;
  * ("Women's", "Gymnastics") are ignored, as is a "Co-" prefix, so
  * "Co-Head Women's Gymnastics Coach" is {@link StaffRole#HEAD_COACH}. An
  * interim head coach is {@link StaffRole#ACTING_HEAD_COACH}. Anything else
- * that is not clearly one role, such as "Head Coach Emeritus" or "Special
- * Assistant to the Head Coach", is left unmapped for a person to decide.
+ * that is not clearly one role, such as "Head Coach Emeritus", is left
+ * unmapped for a person to decide. "Graduate Assistant" is
+ * {@link StaffRole#GRADUATE_ASST_COACH} and "Coaching Assistant" is
+ * {@link StaffRole#ASST_COACH}; "Assistant to the Head Coach" is support
+ * staff.
  * So is a title that directs the program itself ("Director of Women's
  * Gymnastics"), which some colleges give their head coach.
  */
@@ -74,7 +77,7 @@ public final class StaffTitleParser {
             if (role != null && (best == null || role.ordinal() < best.ordinal())) {
                 best = role;
             }
-            boolean support = words.stream().anyMatch(SUPPORT_WORDS::contains);
+            boolean support = words.stream().anyMatch(SUPPORT_WORDS::contains) || assistsAPerson(words);
             if (!support && (words.contains("coach") || words.contains("volunteer") || words.contains("assistant"))) {
                 mentionsCoaching = true;
             }
@@ -86,6 +89,15 @@ public final class StaffTitleParser {
             return new Result(Kind.COACH, best);
         }
         return new Result(mentionsCoaching ? Kind.UNRECOGNIZED : Kind.SUPPORT, null);
+    }
+
+    /**
+     * Whether a title part assists a person rather than coaches, such as
+     * "Assistant to the Head Coach".
+     */
+    private static boolean assistsAPerson(List<String> words) {
+        int at = words.indexOf("assistant");
+        return at >= 0 && at + 1 < words.size() && words.get(at + 1).equals("to");
     }
 
     /**
@@ -110,8 +122,7 @@ public final class StaffTitleParser {
     }
 
     private static StaffRole roleOf(List<String> words) {
-        if (!words.contains("coach")
-                || words.contains("to")
+        if (words.contains("to")
                 || words.contains("special")
                 || words.contains("emeritus")
                 || words.stream().anyMatch(SUPPORT_WORDS::contains)) {
@@ -119,6 +130,9 @@ public final class StaffTitleParser {
         }
         boolean head = words.contains("head");
         boolean assistant = words.contains("assistant");
+        if (!words.contains("coach")) {
+            return assistantWithoutCoach(words, head, assistant);
+        }
         if (words.contains("volunteer")) {
             return head ? null : assistant ? StaffRole.VOLUNTEER_ASST_COACH : StaffRole.VOLUNTEER_COACH;
         }
@@ -159,5 +173,19 @@ public final class StaffTitleParser {
             return StaffRole.ASST_COACH;
         }
         return null;
+    }
+
+    /**
+     * Reads the assistant titles that leave out the word "coach":
+     * "Graduate Assistant" and "Coaching Assistant".
+     */
+    private static StaffRole assistantWithoutCoach(List<String> words, boolean head, boolean assistant) {
+        if (!assistant || head || words.contains("volunteer")) {
+            return null;
+        }
+        if (words.contains("graduate") || words.contains("grad")) {
+            return StaffRole.GRADUATE_ASST_COACH;
+        }
+        return words.contains("coaching") ? StaffRole.ASST_COACH : null;
     }
 }
