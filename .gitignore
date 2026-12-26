@@ -23,6 +23,9 @@ target/
 logs/
 *.log
 
+# Scratch output for review (staff drafts, saved scrapes)
+temp/
+
 # BlueJ files
 *.ctxt
 

@@ -36,6 +36,9 @@ public class StaffTitleParserTest {
             "Acting Assistant Coach | ACTING_ASST_COACH",
             "Interim Assistant Coach | INTERIM_ASST_COACH",
             "Graduate Assistant Coach | GRADUATE_ASST_COACH",
+            "Graduate Assistant | GRADUATE_ASST_COACH",
+            "Grad Assistant | GRADUATE_ASST_COACH",
+            "Coaching Assistant | ASST_COACH",
             "Graduate Student Coach | GRADUATE_COACH",
             "Student Assistant Coach | STUDENT_ASST_COACH",
             "Gymnastics Student Coach | STUDENT_COACH",
@@ -53,10 +56,6 @@ public class StaffTitleParserTest {
             "Rodgers Family Director of Women’s Gymnastics",
             "Director of Gymnastics",
             "Head Gymnastics Coach Emeritus",
-            "Assistant to the Head Coach",
-            "Special Assistant to the Head Coach",
-            "Coaching Assistant",
-            "Graduate Assistant",
             "Volunteer Assistant",
             "Coach",
             "",
@@ -82,6 +81,8 @@ public class StaffTitleParserTest {
             "Academic Advisor / Assistant Tutor Coordinator",
             "Assistant Communications Director",
             "Chief of Staff",
+            "Assistant to the Head Coach",
+            "Special Assistant to the Head Coach",
     })
     public void supportTitlesAreLeftOut(String title) {
         assertEquals(new StaffTitleParser.Result(StaffTitleParser.Kind.SUPPORT, null), StaffTitleParser.parse(title));

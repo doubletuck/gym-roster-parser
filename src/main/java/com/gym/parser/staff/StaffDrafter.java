@@ -4,15 +4,16 @@ import com.doubletuck.gym.common.model.College;
 import com.doubletuck.gym.common.model.StaffRole;
 import com.gym.parser.model.StaffListing;
 import com.gym.parser.model.StaffMember;
-import com.gym.parser.util.NameParser;
 import com.gym.parser.util.StaffTitleParser;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Turns the staff listed on a roster page into draft rows for a staff
@@ -20,8 +21,10 @@ import java.util.Map;
  *
  * <p>Only titles that {@link StaffTitleParser} maps to a role become rows.
  * Names are split into first and last name the way the college's staff
- * file already records that person, if it does; otherwise by
- * {@link NameParser}. Everything a reviewer should look at is returned as
+ * file already records that person, if it does. Otherwise a quoted
+ * nickname and a leading military rank are dropped, the first word is the
+ * first name and the rest is the last name, so "Kaitlin De Guzman" is
+ * Kaitlin, De Guzman. Everything a reviewer should look at is returned as
  * a note.
  */
 public final class StaffDrafter {
@@ -38,6 +41,10 @@ public final class StaffDrafter {
     public record Draft(List<StaffMember> rows, List<StaffListing> unrecognized,
                         List<StaffListing> support, List<String> notes) {
     }
+
+    private static final Set<String> MILITARY_RANKS = Set.of(
+            "lt", "col", "ltc", "capt", "cpt", "maj", "gen", "sgt", "cmdr", "cdr",
+            "lieutenant", "colonel", "captain", "major", "general", "sergeant", "commander");
 
     private StaffDrafter() {
     }
@@ -65,7 +72,7 @@ public final class StaffDrafter {
                 case UNRECOGNIZED -> unrecognized.add(listing);
                 case SUPPORT -> support.add(listing);
                 case COACH -> {
-                    String key = key(listing.name());
+                    String key = key(cleanName(listing.name()));
                     StaffMember earlier = coaches.get(key);
                     StaffMember member = toMember(college, year, listing, result.role(), known.get(key), notes);
                     if (earlier == null) {
@@ -100,10 +107,12 @@ public final class StaffDrafter {
             first = known.firstName();
             last = known.lastName();
         } else {
-            String[] names = NameParser.parse(listing.name());
+            String name = cleanName(listing.name());
+            String[] names = splitName(name);
             first = names[0];
             last = names[1];
-            if (listing.name().trim().split("\\s+").length != 2) {
+            boolean cleaned = !name.equals(listing.name().trim().replaceAll("\\s+", " "));
+            if (cleaned || name.split(" ").length != 2) {
                 notes.add(String.format("%s is new to the staff file; check the name split: first \"%s\", last \"%s\"",
                         listing.name(), first, last));
             }
@@ -145,6 +154,28 @@ public final class StaffDrafter {
                     gone.role(), previous));
         }
         return notes;
+    }
+
+    /**
+     * The name without a quoted nickname or a leading military rank, with
+     * single spaces.
+     */
+    static String cleanName(String name) {
+        List<String> words = new ArrayList<>(Arrays.asList(
+                name.replaceAll("\"[^\"]*\"|\u201c[^\u201d]*\u201d", " ").trim().split("\\s+")));
+        while (words.size() > 2 && MILITARY_RANKS.contains(words.get(0).replace(".", "").toLowerCase(Locale.ROOT))) {
+            words.remove(0);
+        }
+        return String.join(" ", words);
+    }
+
+    /**
+     * Splits a cleaned name: the first word is the first name and the rest
+     * is the last name, which is null for a single word.
+     */
+    static String[] splitName(String name) {
+        String[] words = name.split(" ", 2);
+        return new String[]{words[0], words.length > 1 ? words[1] : null};
     }
 
     static String key(String name) {
