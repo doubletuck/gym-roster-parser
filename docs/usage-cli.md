@@ -112,7 +112,7 @@ mkdir -p temp/staff
 bin/cli.sh staff --all -y 2027 > temp/staff/2027-drafts.csv 2> temp/staff/2027-notes.txt
 ```
 `temp/` is ignored by git, so drafts kept there for review are never committed.
-For each college, `staff` reads the staff tables (any table with Name and Title columns) on the page its athlete scraper loads. If that page has none, it tries the Sidearm coaches page (`.../coaches/<season>`). Each title is mapped to a `ROLE`, and the title is kept as `TITLE`:
+For each college, `staff` reads the staff tables (any table with Name and Title columns) on the page its athlete scraper loads. If that page has none, it tries the Sidearm coaches page (`.../coaches/<season>`). Each title is mapped to a `ROLE`, the title is kept as `TITLE`, and `SOURCE` is `SITE`:
 
 - Titles that clearly name one coaching role become rows, most senior first. "Co-Head Coach" is `HEAD_COACH`, "Interim Head Coach" is `ACTING_HEAD_COACH`, "Graduate Assistant" is `GRADUATE_ASST_COACH` and "Coaching Assistant" is `ASST_COACH`; a title with other duties, such as "Assistant Coach / Recruiting Coordinator", takes its coaching role.
 - Titles that mention coaching but match no role with certainty, such as "Head Coach Emeritus" or "Volunteer Assistant", are reported as `NOT RECOGNIZED` and left out, for you to decide. So are titles that direct the program itself, such as "Director of Women's Gymnastics": some colleges give that title to their head coach.

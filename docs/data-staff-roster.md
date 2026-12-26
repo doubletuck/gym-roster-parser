@@ -21,7 +21,7 @@ data/<college>/<college>-staff-roster.csv
 - The first line is the header:
 
 ```
-COLLEGE_CODE_NAME,YEAR,FIRST_NAME,LAST_NAME,ROLE,TITLE
+COLLEGE_CODE_NAME,YEAR,FIRST_NAME,LAST_NAME,ROLE,TITLE,SOURCE
 ```
 
 ## Columns
@@ -34,8 +34,19 @@ COLLEGE_CODE_NAME,YEAR,FIRST_NAME,LAST_NAME,ROLE,TITLE
 | `LAST_NAME` | Yes | The person's last name, including every part of a compound surname and any suffix. | Text. | `McCool Griffeth`, `Robinson Jr.` |
 | `ROLE` | Yes | The person's coaching role that season: the closest match to their title. | A `StaffRole` enum name from gym-common (see [Roles](#roles)). | `ASSOC_HEAD_COACH` |
 | `TITLE` | No | The person's title exactly as the college published it for that season. | Text, with only surrounding spaces trimmed and HTML entities decoded (`&amp;` becomes `&`). Empty when the title was not recorded. | `Associate Head Coach / General Manager` |
+| `SOURCE` | No | Where the row came from (see [Sources](#sources)). | `SITE`, `UNOFFICIAL` or `ASSUMED`. Empty when the source was not recorded, as on rows written before this column was added. | `SITE` |
 
 `TITLE` is the source and `ROLE` is its interpretation. A title that names other duties as well as a coaching role (`Associate Head Coach / Recruiting Coordinator`) is kept whole in `TITLE`; `ROLE` holds only the coaching role.
+
+## Sources
+
+| `SOURCE` | Meaning | Example |
+|---|---|---|
+| `SITE` | The team's official roster or coaches page, as `bin/cli.sh staff` drafts it. | The current season's coaches page. |
+| `UNOFFICIAL` | A source that is not official but is trusted, such as a fan-run page. | A fan site's staff list. |
+| `ASSUMED` | Inferred rather than read from a source for that season. | Last season's staff carried over because the site has not posted the new season yet. |
+
+When a row combines sources, record the weakest one: a site title confirmed only by a fan page is `UNOFFICIAL`, and a carried-over coach whose new title a fan page shows is still `ASSUMED`.
 
 ## Roles
 
@@ -82,11 +93,11 @@ A new role needs a gym-common release that adds it to `StaffRole` before it can 
 ## Example
 
 ```
-COLLEGE_CODE_NAME,YEAR,FIRST_NAME,LAST_NAME,ROLE,TITLE
-FLORIDA,2027,Jenny,Rowland,HEAD_COACH,Head Coach
-FLORIDA,2027,Adrian,Burde,ASSOC_HEAD_COACH,Associate Head Coach
-FLORIDA,2027,Owen,Field,ASSOC_HEAD_COACH,Associate Head Coach / General Manager
-FLORIDA,2027,Jeremy,Miranda,ASST_COACH,Assistant Coach
-FLORIDA,2027,eMjae,Frazier,STUDENT_ASST_COACH,Student Assistant Coach
-FLORIDA,2026,Jenny,Rowland,HEAD_COACH,
+COLLEGE_CODE_NAME,YEAR,FIRST_NAME,LAST_NAME,ROLE,TITLE,SOURCE
+FLORIDA,2027,Jenny,Rowland,HEAD_COACH,Head Coach,SITE
+FLORIDA,2027,Adrian,Burde,ASSOC_HEAD_COACH,Associate Head Coach,SITE
+FLORIDA,2027,Owen,Field,ASSOC_HEAD_COACH,Associate Head Coach / General Manager,SITE
+FLORIDA,2027,Jeremy,Miranda,ASST_COACH,Assistant Coach,SITE
+FLORIDA,2027,eMjae,Frazier,STUDENT_ASST_COACH,Student Assistant Coach,SITE
+FLORIDA,2026,Jenny,Rowland,HEAD_COACH,,
 ```

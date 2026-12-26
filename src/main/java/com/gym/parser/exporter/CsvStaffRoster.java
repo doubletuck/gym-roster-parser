@@ -3,6 +3,7 @@ package com.gym.parser.exporter;
 import com.doubletuck.gym.common.model.College;
 import com.doubletuck.gym.common.model.StaffRole;
 import com.gym.parser.model.StaffMember;
+import com.gym.parser.model.StaffSource;
 import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVPrinter;
 import org.apache.commons.csv.CSVRecord;
@@ -29,7 +30,8 @@ public final class CsvStaffRoster {
         YEAR,
         FIRST_NAME, LAST_NAME,
         ROLE,
-        TITLE
+        TITLE,
+        SOURCE
     }
 
     static final CSVFormat CSV_FORMAT = CSVFormat.RFC4180.builder()
@@ -54,7 +56,7 @@ public final class CsvStaffRoster {
      *
      * @return The rows in file order, or an empty list if the file does not exist.
      * @throws IOException if the file cannot be read, or a row's college,
-     *                     year or role is not valid.
+     *                     year, role or source is not valid.
      */
     public static List<StaffMember> read(Path file) throws IOException {
         List<StaffMember> rows = new ArrayList<>();
@@ -75,13 +77,25 @@ public final class CsvStaffRoster {
                             record.get(Headers.FIRST_NAME),
                             record.get(Headers.LAST_NAME),
                             role,
-                            record.isMapped(Headers.TITLE.name()) ? record.get(Headers.TITLE) : ""));
+                            record.get(Headers.TITLE),
+                            source(record.get(Headers.SOURCE))));
                 } catch (IllegalArgumentException e) {
                     throw new IOException(String.format("%s line %d: %s", file, record.getRecordNumber() + 1, e.getMessage()), e);
                 }
             }
         }
         return rows;
+    }
+
+    private static StaffSource source(String value) {
+        if (value.isEmpty()) {
+            return null;
+        }
+        try {
+            return StaffSource.valueOf(value);
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException("unknown source '" + value + "'");
+        }
     }
 
     /**
@@ -92,7 +106,7 @@ public final class CsvStaffRoster {
         CSVPrinter printer = new CSVPrinter(out, CSV_FORMAT);
         for (StaffMember row : rows) {
             printer.printRecord(row.college().name(), row.year(), row.firstName(), row.lastName(),
-                    row.role().name(), row.title());
+                    row.role().name(), row.title(), row.source() == null ? "" : row.source().name());
         }
         printer.flush();
     }
