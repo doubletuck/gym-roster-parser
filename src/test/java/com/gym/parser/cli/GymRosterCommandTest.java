@@ -89,6 +89,15 @@ public class GymRosterCommandTest {
     }
 
     @Test
+    public void staffSharesTheCollegeSelectionAndReadsDataByDefault() {
+        StaffCommand command = (StaffCommand) parse("staff", "-c", "lsu", "-y", "2027");
+        assertEquals(List.of(College.LSU), command.selectedColleges());
+        assertEquals(java.nio.file.Path.of("data"), command.dataDir);
+        assertEquals(2, run("staff", "-c", "fisk", "-y", "2027"));
+        assertTrue(err.toString().contains("No team in 2027 for: FISK"), err.toString());
+    }
+
+    @Test
     public void invalidArgumentsExitWithUsageError() {
         assertEquals(2, run("compare", "-c", "flordia", "-y", "2026"));
         assertTrue(err.toString().contains("Unknown college 'flordia'"), err.toString());

@@ -12,7 +12,7 @@ import java.util.Locale;
 
 @Command(name = "cli.sh",
         description = "Scrapes NCAA women's gymnastics athlete rosters from college athletics websites.",
-        subcommands = {ListCommand.class, ScrapeCommand.class, CompareCommand.class},
+        subcommands = {ListCommand.class, ScrapeCommand.class, CompareCommand.class, StaffCommand.class},
         footerHeading = "%nExamples:%n",
         footer = {
                 "  # List the college names",
@@ -23,6 +23,8 @@ import java.util.Locale;
                 "  bin/cli.sh scrape --all -y 2027 -o data",
                 "  # Report how the sites differ from data/, keeping the fresh scrapes for review",
                 "  bin/cli.sh compare --all -y 2026 --save-scraped /tmp/scraped",
+                "  # Draft this season's coaching staff rows for review (prints only)",
+                "  bin/cli.sh staff -c florida -y 2027",
                 "",
                 "Logs are written to logs/application.log."
         })
@@ -37,7 +39,7 @@ public class GymRosterCommand implements Runnable {
 
     @Override
     public void run() {
-        throw new CommandLine.ParameterException(spec.commandLine(), "Missing a command: list, scrape or compare.");
+        throw new CommandLine.ParameterException(spec.commandLine(), "Missing a command: list, scrape, compare or staff.");
     }
 
     public static CommandLine commandLine() {
