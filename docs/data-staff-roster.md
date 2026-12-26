@@ -71,7 +71,7 @@ A new role needs a gym-common release that adds it to `StaffRole` before it can 
 ## Row order
 
 - Seasons are listed newest first.
-- Within a season, rows go from the most senior role to the least, in the order of the [Roles](#roles) table.
+- Within a season, rows usually go from the most senior role to the least, in the order of the [Roles](#roles) table.
 
 ## Completeness and sources
 
