@@ -1,4 +1,9 @@
 COLLEGE_CODE_NAME,YEAR,FIRST_NAME,LAST_NAME,ROLE,TITLE,SOURCE
+ARIZONA,2027,John,Court,HEAD_COACH,Head Coach,SITE
+ARIZONA,2027,Emma,Strom,ASST_COACH,Assistant Coach & Co-Recruiting Coordinator,SITE
+ARIZONA,2027,Julie,Ballard Clark,ASST_COACH,Assistant Coach,SITE
+ARIZONA,2027,Kendra,Combs,ASST_COACH,Assistant Coach & Co-Recruiting Coordinator,SITE
+ARIZONA,2027,Jaime,Fernandez,ASST_COACH,"Assistant Coach, Performance Enhancement",SITE
 ARIZONA,2026,John,Court,HEAD_COACH,,
 ARIZONA,2026,Kylie,Kratchwell,ASSOC_HEAD_COACH,,
 ARIZONA,2026,Shelby,Martinez,ASST_COACH,,
